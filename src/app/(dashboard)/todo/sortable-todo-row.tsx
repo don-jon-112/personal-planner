@@ -23,6 +23,7 @@ import { useConfirm } from "@/components/confirm-dialog-provider";
 import { useTaskStatuses } from "@/hooks/use-task-statuses";
 
 interface SortableTodoRowProps {
+  archiveTask?: (id: string) => void;
   item: any;
   epics?: any[];
   pics?: any[];
@@ -57,6 +58,7 @@ export const SortableTodoRow = React.memo(function SortableTodoRow({
   overlapInfo,
   handleEdit,
   deleteTask,
+  archiveTask,
   onAssignToMe,
   onSetInReview,
   onBackToTodo,
@@ -297,6 +299,9 @@ export const SortableTodoRow = React.memo(function SortableTodoRow({
                 </>
               );
             })()}
+            {canEdit !== false && (
+              <DropdownMenuItem onClick={() => archiveTask?.(item.id)}>Archive</DropdownMenuItem>
+            )}
             {canDelete !== false && (
               <DropdownMenuItem
                 className="text-destructive focus:text-destructive"

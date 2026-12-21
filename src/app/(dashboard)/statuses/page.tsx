@@ -33,6 +33,7 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
 import { useProject } from "@/components/project-context";
+import { isActive } from "@/lib/archive";
 import { useTaskStatuses, TaskStatus } from "@/hooks/use-task-statuses";
 import { cn } from "@/lib/utils";
 
@@ -61,6 +62,7 @@ export default function StatusesPage() {
   } = useTaskStatuses();
 
   const { data: tasks = [] } = useCollection<any>("timelineTasks", {
+    includeArchived: true, // a status rename must reach archived tasks too
     projectId: activeProject?.id,
     enabled: Boolean(activeProject?.id),
   });
@@ -91,9 +93,11 @@ export default function StatusesPage() {
     },
   });
 
-  const projectTasks = useMemo(() => {
+  const allProjectTasks = useMemo(() => {
     return tasks.filter((t: any) => isItemInActiveProject(t.projectId));
   }, [tasks, isItemInActiveProject]);
+  // counts and percentages leave archived tasks out
+  const projectTasks = useMemo(() => allProjectTasks.filter(isActive), [allProjectTasks]);
 
   const onSubmit = async (data: FormValues) => {
     if (!activeProject?.id) return;
@@ -161,7 +165,7 @@ export default function StatusesPage() {
     }
 
     const oldName = status.name;
-    const affectedTasks = projectTasks.filter((t: any) => t.status === oldName);
+    const affectedTasks = allProjectTasks.filter((t: any) => t.status === oldName);
 
     // Confirmation if there are associated tasks
     if (affectedTasks.length > 0) {

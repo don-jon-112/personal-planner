@@ -38,6 +38,7 @@ import { TaskDialog } from "./task-dialog";
 import { AssignToMeDialog } from "@/components/assign-to-me-dialog";
 import { HolidaysDialog } from "./holidays-dialog";
 import { PicsDialog } from "./pics-dialog";
+import { isActive } from "@/lib/archive";
 import dynamic from "next/dynamic";
 
 const ChartsDialog = dynamic(
@@ -1430,8 +1431,8 @@ export default function TimelinePage() {
       const hasEpics = Array.isArray(cached.epics) && cached.epics.length > 0;
 
       if (cached.source === "redis" && (hasTasks || hasEpics)) {
-        const scopedEpics = (cached.epics || []).filter((e: any) => isItemInActiveProject(e.projectId));
-        const scopedTasks = (cached.tasks || []).filter((t: any) => isItemInActiveProject(t.projectId));
+        const scopedEpics = (cached.epics || []).filter((e: any) => isActive(e) && isItemInActiveProject(e.projectId));
+        const scopedTasks = (cached.tasks || []).filter((t: any) => isActive(t) && isItemInActiveProject(t.projectId));
         const epics = scopedEpics.sort((a: any, b: any) => (a.order || 0) - (b.order || 0));
         const tasks = scopedTasks.sort((a: any, b: any) => (a.order || 0) - (b.order || 0));
         setOrderedEpics(epics);

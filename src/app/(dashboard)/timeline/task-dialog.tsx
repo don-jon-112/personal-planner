@@ -590,7 +590,9 @@ export function TaskDialog({
                       <option value="">Select PIC</option>
                       <option value="TBD">TBD</option>
                       {filteredPics
-                        ?.sort((a: any, b: any) => (a.name || "").localeCompare(b.name || ""))
+                        // only PICs visible in analytics, plus the one already on this task
+                        ?.filter((pic: any) => pic.showInAnalytics !== false || pic.name === taskToEdit?.pic)
+                        .sort((a: any, b: any) => (a.name || "").localeCompare(b.name || ""))
                         .map((pic: any) => (
                           <option key={pic.id} value={pic.name}>
                             {pic.name}

@@ -16,6 +16,11 @@ import {
 } from "firebase/firestore";
 import { db } from "@/firebase/config";
 import { getActiveDatabaseProvider, getActivePostgresUrl } from "@/lib/db-config";
+import { isActive } from "@/lib/archive";
+
+// stable reference so react-query only re-filters when the data changes
+const activeOnly = (rows: any[]) => rows.filter(isActive);
+const ARCHIVABLE = new Set(["timelineTasks", "timelineEpics"]);
 
 // Helper to get headers for PostgreSQL API requests
 function getPostgresHeaders(): HeadersInit {
@@ -33,6 +38,8 @@ function getPostgresHeaders(): HeadersInit {
 export interface UseCollectionOptions {
   projectId?: string | null;
   enabled?: boolean;
+  /** Archived tasks/epics are left out unless this is set. */
+  includeArchived?: boolean;
 }
 
 // Generic Hook to Fetch Documents (Supports optional projectId scoping & multi-database provider)
@@ -43,6 +50,7 @@ export function useCollection<T>(collectionName: string, options?: UseCollection
   return useQuery({
     queryKey: projectId ? [collectionName, { projectId }] : [collectionName],
     enabled: isEnabled,
+    select: ARCHIVABLE.has(collectionName) && !options?.includeArchived ? (activeOnly as (rows: T[]) => T[]) : undefined,
     queryFn: async () => {
       // PostgreSQL / Supabase Provider via Connection String
       if (getActiveDatabaseProvider() === 'postgres') {

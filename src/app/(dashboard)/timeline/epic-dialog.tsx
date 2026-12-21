@@ -6,6 +6,8 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
 import { useAddDocument, useUpdateDocument, useCollection } from "@/hooks/use-firestore";
 import { useProject } from "@/components/project-context";
+import { useArchive } from "@/hooks/use-archive";
+import { isActive } from "@/lib/archive";
 import { useTaskStatuses } from "@/hooks/use-task-statuses";
 import { 
   Dialog, 
@@ -66,13 +68,16 @@ export function EpicDialog({
   onOpenChange: setControlledOpen,
   onSelectTask,
   readOnly = false,
+  showArchive = false,
 }: { 
   epicToEdit?: any, 
   open?: boolean,
   onOpenChange?: (open: boolean) => void,
   onSelectTask?: (task: any) => void,
   readOnly?: boolean,
+  showArchive?: boolean,
 }) {
+  const [view, setView] = useState<"active" | "archive">("active");
   const { activeProjectId, isItemInActiveProject } = useProject();
   const [uncontrolledOpen, setUncontrolledOpen] = useState(false);
   const open = controlledOpen !== undefined ? controlledOpen : uncontrolledOpen;
@@ -80,6 +85,10 @@ export function EpicDialog({
 
   const { data: allTasks = [], isLoading: isTasksLoading } = useCollection<any>("timelineTasks");
   const { data: pics = [] } = useCollection<any>("timelinePics");
+  const { data: everyTask = [] } = useCollection<any>("timelineTasks", { includeArchived: true, enabled: showArchive });
+  const { restoreTask } = useArchive();
+  useEffect(() => setView("active"), [open, epicToEdit?.id]);
+  const archivedTasks = everyTask.filter((t: any) => t.epicId === epicToEdit?.id && !isActive(t));
   const { statuses = [], getStatusBadgeStyle, getStatusColor, isCompletedStatus } = useTaskStatuses();
 
   const { mutateAsync: addEpic, isPending: isAdding } = useAddDocument("timelineEpics");
@@ -213,7 +222,7 @@ export function EpicDialog({
       <DialogContent 
         className={
           isEditing 
-            ? "w-[94vw] max-w-5xl xl:max-w-6xl h-[88vh] max-h-[90vh] flex flex-col p-0 overflow-hidden" 
+            ? "w-[94vw] max-w-5xl sm:max-w-5xl xl:max-w-6xl h-[88vh] max-h-[90vh] flex flex-col p-0 overflow-hidden" 
             : "sm:max-w-[480px] p-6"
         }
       >
@@ -363,6 +372,29 @@ export function EpicDialog({
               </div>
             </div>
 
+            {showArchive && (
+              <div className="segmented mx-5 mt-3 shrink-0">
+                <button type="button" aria-pressed={view === "active"} onClick={() => setView("active")} className="px-4 py-1 text-xs font-medium">Active</button>
+                <button type="button" aria-pressed={view === "archive"} onClick={() => setView("archive")} className="px-4 py-1 text-xs font-medium">Archive ({archivedTasks.length})</button>
+              </div>
+            )}
+            {showArchive && view === "archive" ? (
+              <ul className="mx-5 my-3 min-h-0 flex-1 divide-y overflow-y-auto rounded-xl border">
+                {archivedTasks.map((task: any) => (
+                  <li key={task.id} className="flex items-center gap-3 px-3 py-2">
+                    <div className="min-w-0 flex-1">
+                      <p className="truncate text-sm font-medium">{task.name}</p>
+                      <p className="truncate text-xs text-muted-foreground">{task.pic || "TBD"} · {task.status || "TODO"} · {task.md || 0} MD</p>
+                    </div>
+                    {!readOnly && (
+                      <Button type="button" variant="outline" size="sm" onClick={() => restoreTask(task.id)}>Restore</Button>
+                    )}
+                  </li>
+                ))}
+                {archivedTasks.length === 0 && <li className="px-3 py-8 text-center text-xs text-muted-foreground">Belum ada task yang di-archive di epic ini</li>}
+              </ul>
+            ) : (
+            <>
             {/* Toolbar: Search input & Active Filter info */}
             <div className="px-5 py-2.5 bg-background border-b border-border/40 flex flex-wrap items-center justify-between gap-3 shrink-0">
               <div className="relative flex-1 max-w-sm">
@@ -525,6 +557,8 @@ export function EpicDialog({
               </div>
             </div>
 
+            </>
+            )}
             {/* Footer with Pagination Controls */}
             <div className="px-5 py-2.5 border-t border-border/60 bg-muted/20 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-muted-foreground shrink-0">
               {/* Left: Summary text & Page Size Selector */}

@@ -19,6 +19,7 @@ interface SortableEpicRowProps {
   epic: any;
   tasks?: any[];
   handleEdit: (epic: any) => void;
+  archiveEpic?: (id: string) => void;
   deleteEpic: (id: string) => void;
   isDragDisabled?: boolean;
   canEdit?: boolean;
@@ -30,6 +31,7 @@ export const SortableEpicRow = React.memo(function SortableEpicRow({
   tasks = [],
   handleEdit,
   deleteEpic,
+  archiveEpic,
   isDragDisabled,
   canEdit,
   canDelete,
@@ -167,6 +169,22 @@ export const SortableEpicRow = React.memo(function SortableEpicRow({
             <DropdownMenuItem onClick={() => handleEdit(epic)}>
               {canEdit !== false ? "Edit Epic" : "View Epic Details"}
             </DropdownMenuItem>
+            {canEdit !== false && (
+              <DropdownMenuItem
+                onClick={async () => {
+                  const ok = await confirm({
+                    title: "Archive Epic?",
+                    description: `Epic "${epic.name}" dan ${totalTasks} task di dalamnya akan disembunyikan. Bisa di-restore dari tombol Archive.`,
+                    confirmText: "Archive Epic",
+                    variant: "warning",
+                    cancelText: "Cancel",
+                  });
+                  if (ok) archiveEpic?.(epic.id);
+                }}
+              >
+                Archive Epic
+              </DropdownMenuItem>
+            )}
             {canDelete !== false && (
               <DropdownMenuItem
                 className="text-destructive focus:bg-destructive/10 focus:text-destructive"

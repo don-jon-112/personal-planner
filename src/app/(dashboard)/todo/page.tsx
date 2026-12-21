@@ -47,6 +47,9 @@ const ImportDialog = dynamic(
 import { SortableTodoRow } from "./sortable-todo-row";
 import { SortableEpicRow } from "./sortable-epic-row";
 import { TaskFilterDialog } from "./task-filter-dialog";
+import { ArchiveDialog } from "./archive-dialog";
+import { useArchive } from "@/hooks/use-archive";
+import { isActive } from "@/lib/archive";
 import { computeAllTaskOverlaps } from "@/lib/overlap-utils";
 import { useProject } from "@/components/project-context";
 import { useTaskStatuses } from "@/hooks/use-task-statuses";
@@ -130,6 +133,10 @@ export default function TodoPage() {
   const [editingTask, setEditingTask] = useState<any>(null);
   const [isTaskDialogOpen, setIsTaskDialogOpen] = useState(false);
   const [assignToMeTask, setAssignToMeTask] = useState<any>(null);
+
+  const { archiveTask, archiveEpic } = useArchive();
+  const handleArchiveTask = useCallback((id: string) => { archiveTask(id); }, [archiveTask]);
+  const handleArchiveEpic = (epicId: string) => { archiveEpic(epicId, localTasks); };
 
   const handleAssignSuccess = (updatedTask: any) => {
     setLocalTasks((prev) => {
@@ -353,8 +360,8 @@ export default function TodoPage() {
       const hasEpics = Array.isArray(cached.epics) && cached.epics.length > 0;
 
       if (cached.source === "redis" && (hasTasks || hasEpics)) {
-        const scopedTasks = (cached.tasks || []).filter((t: any) => isItemInActiveProject(t.projectId));
-        const scopedEpics = (cached.epics || []).filter((e: any) => isItemInActiveProject(e.projectId));
+        const scopedTasks = (cached.tasks || []).filter((t: any) => isActive(t) && isItemInActiveProject(t.projectId));
+        const scopedEpics = (cached.epics || []).filter((e: any) => isActive(e) && isItemInActiveProject(e.projectId));
         setLocalEpics(scopedEpics);
         setLocalTasks(scopedTasks);
         setCacheSource("redis");
@@ -742,6 +749,7 @@ export default function TodoPage() {
             Manage tasks, backlogs, and epic breakdown for {activeProject?.name || "this project"}.
           </PanelDescription>
         </div>
+        <ArchiveDialog canEdit={hasEdit} />
       </PanelHeader>
 
       {/* Dialogs */}
@@ -749,6 +757,7 @@ export default function TodoPage() {
         open={isEpicDialogOpen}
         onOpenChange={setIsEpicDialogOpen}
         epicToEdit={editingEpic}
+        showArchive
         readOnly={!hasEdit}
         onSelectTask={(task) => {
           setEditingTask(task);
@@ -995,6 +1004,7 @@ export default function TodoPage() {
                             overlapInfo={overlapMap.get(item.id)}
                             handleEdit={handleEditTask}
                             deleteTask={deleteTask}
+                            archiveTask={handleArchiveTask}
                             onAssignToMe={setAssignToMeTask}
                             onSetInReview={handleSetInReview}
                             onBackToTodo={handleBackToTodo}
@@ -1141,6 +1151,7 @@ export default function TodoPage() {
                             tasks={localTasks.length > 0 ? localTasks : activeTasks}
                             handleEdit={handleEditEpic}
                             deleteEpic={deleteEpic}
+                            archiveEpic={handleArchiveEpic}
                             isDragDisabled={isEpicDragDisabled}
                             canEdit={hasEdit}
                             canDelete={hasDelete}
