@@ -13,17 +13,7 @@ import {
   TableHeader, 
   TableRow 
 } from "@/components/ui/table";
-import { Search, Plus, ArrowUpDown, Filter, CheckSquare, Layers, Upload, Lock, Eye, Database, Zap } from "lucide-react";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-  DropdownMenuCheckboxItem,
-  DropdownMenuLabel,
-  DropdownMenuSeparator,
-  DropdownMenuGroup,
-} from "@/components/ui/dropdown-menu";
+import { Search, Plus, ArrowUpDown, CheckSquare, Layers, Upload, Lock, Eye, Database, Zap } from "lucide-react";
 import {
   DndContext,
   closestCenter,
@@ -56,6 +46,7 @@ const ImportDialog = dynamic(
 );
 import { SortableTodoRow } from "./sortable-todo-row";
 import { SortableEpicRow } from "./sortable-epic-row";
+import { TaskFilterDialog } from "./task-filter-dialog";
 import { computeAllTaskOverlaps } from "@/lib/overlap-utils";
 import { useProject } from "@/components/project-context";
 import { useTaskStatuses } from "@/hooks/use-task-statuses";
@@ -673,7 +664,6 @@ export default function TodoPage() {
     setIsEpicDialogOpen(true);
   };
 
-  const totalFilterCount = statusFilters.length + picFilters.length + epicFilters.length;
   const isTaskDragDisabled = taskSortConfig !== null || !hasEdit;
   const isEpicDragDisabled = epicSortConfig !== null || !hasEdit;
 
@@ -848,85 +838,34 @@ export default function TodoPage() {
               </div>
 
               <div className="flex flex-wrap items-center gap-2 w-full sm:w-auto">
-                <DropdownMenu>
-                  <DropdownMenuTrigger className="inline-flex items-center justify-center whitespace-nowrap font-medium transition-colors border border-input bg-background shadow-sm hover:bg-accent hover:text-accent-foreground h-9 rounded-md px-3 text-xs w-full sm:w-auto">
-                    <Filter className="w-4 h-4 mr-2" />
-                    Filter {totalFilterCount > 0 && `(${totalFilterCount})`}
-                  </DropdownMenuTrigger>
-                  <DropdownMenuContent align="end" className="w-64">
-                    <DropdownMenuGroup>
-                      <DropdownMenuLabel>Filter by Status</DropdownMenuLabel>
-                      {taskStatuses.map((st) => (
-                        <DropdownMenuCheckboxItem
-                          key={st.id}
-                          checked={statusFilters.includes(st.name)}
-                          onCheckedChange={() => toggleStatusFilter(st.name)}
-                        >
-                          <span className="w-2 h-2 rounded-full mr-2 shrink-0" style={{ backgroundColor: st.color }} />
-                          {st.name}
-                        </DropdownMenuCheckboxItem>
-                      ))}
-                    </DropdownMenuGroup>
-
-                    {sortedPicsForFilter.length > 0 && (
-                      <>
-                        <DropdownMenuSeparator />
-                        <DropdownMenuGroup>
-                          <DropdownMenuLabel>Filter by PIC</DropdownMenuLabel>
-                          {sortedPicsForFilter.map((pic) => (
-                            <DropdownMenuCheckboxItem
-                              key={pic.id}
-                              checked={picFilters.includes(pic.name)}
-                              onCheckedChange={() => togglePicFilter(pic.name)}
-                            >
-                              {pic.name}
-                            </DropdownMenuCheckboxItem>
-                          ))}
-                        </DropdownMenuGroup>
-                      </>
-                    )}
-
-                    {sortedEpicsForFilter.length > 0 && (
-                      <>
-                        <DropdownMenuSeparator />
-                        <DropdownMenuGroup>
-                          <DropdownMenuLabel>Filter by Epic</DropdownMenuLabel>
-                          <DropdownMenuCheckboxItem
-                            checked={epicFilters.includes("BACKLOG")}
-                            onCheckedChange={() => toggleEpicFilter("BACKLOG")}
-                          >
-                            Backlog (No Epic)
-                          </DropdownMenuCheckboxItem>
-                          {sortedEpicsForFilter.map((epic) => (
-                            <DropdownMenuCheckboxItem
-                              key={epic.id}
-                              checked={epicFilters.includes(epic.id)}
-                              onCheckedChange={() => toggleEpicFilter(epic.id)}
-                            >
-                              {epic.name}
-                            </DropdownMenuCheckboxItem>
-                          ))}
-                        </DropdownMenuGroup>
-                      </>
-                    )}
-
-                    {totalFilterCount > 0 && (
-                      <>
-                        <DropdownMenuSeparator />
-                        <DropdownMenuItem
-                          className="text-xs text-destructive text-center justify-center cursor-pointer"
-                          onClick={() => {
-                            setStatusFilters([]);
-                            setPicFilters([]);
-                            setEpicFilters([]);
-                          }}
-                        >
-                          Clear all filters
-                        </DropdownMenuItem>
-                      </>
-                    )}
-                  </DropdownMenuContent>
-                </DropdownMenu>
+                <TaskFilterDialog
+                  groups={[
+                    {
+                      title: "Status",
+                      options: taskStatuses.map((st) => ({ value: st.name, label: st.name, color: st.color })),
+                      selected: statusFilters,
+                      onToggle: toggleStatusFilter,
+                      onClear: () => setStatusFilters([]),
+                    },
+                    {
+                      title: "PIC",
+                      options: sortedPicsForFilter.map((pic) => ({ value: pic.name, label: pic.name })),
+                      selected: picFilters,
+                      onToggle: togglePicFilter,
+                      onClear: () => setPicFilters([]),
+                    },
+                    {
+                      title: "Epic",
+                      options: [
+                        { value: "BACKLOG", label: "Backlog (No Epic)" },
+                        ...sortedEpicsForFilter.map((epic) => ({ value: epic.id, label: epic.name || "(no name)" })),
+                      ],
+                      selected: epicFilters,
+                      onToggle: toggleEpicFilter,
+                      onClear: () => setEpicFilters([]),
+                    },
+                  ]}
+                />
 
                 {hasEdit && (
                   <Button 
