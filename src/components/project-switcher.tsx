@@ -35,7 +35,7 @@ export function ProjectSwitcher({ variant = "sidebar", className }: ProjectSwitc
         {variant === "sidebar" ? (
           <DropdownMenuTrigger
             className={cn(
-              "w-full flex items-center justify-between gap-2.5 px-3 py-2.5 rounded-lg border border-sidebar-accent/60 bg-sidebar-accent/30 hover:bg-sidebar-accent/60 text-sidebar-foreground transition-all duration-150 text-left group shadow-xs cursor-pointer",
+              "w-full flex items-center justify-between gap-2.5 px-3 py-2.5 rounded-lg border border-sidebar-border bg-card hover:bg-sidebar-accent text-sidebar-foreground transition-all duration-150 text-left group cursor-pointer",
               className
             )}
           >
@@ -82,7 +82,7 @@ export function ProjectSwitcher({ variant = "sidebar", className }: ProjectSwitc
 
         <DropdownMenuContent
           align={variant === "sidebar" ? "start" : "center"}
-          className="w-64 p-1.5 shadow-xl border-border"
+          className="w-64 p-1.5 border-border"
         >
           <div className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground px-2 py-1.5 flex items-center justify-between">
             <span>Projects ({projects.length})</span>

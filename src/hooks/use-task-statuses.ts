@@ -46,11 +46,13 @@ export const DEFAULT_STATUS_COLORS: Record<string, string> = {
 // Global lock to prevent concurrent initialization per project
 const globalInitializingProjects = new Set<string>();
 
+const NO_STATUSES: TaskStatus[] = [];
+
 export function useTaskStatuses(explicitProjectId?: string) {
   const { activeProject, isItemInActiveProject } = useProject();
   const currentProjectId = explicitProjectId || activeProject?.id || "";
 
-  const { data: allStatuses = [], isLoading, refetch } = useCollection<TaskStatus>("timelineStatuses", {
+  const { data: allStatuses = NO_STATUSES, isLoading, refetch } = useCollection<TaskStatus>("timelineStatuses", {
     projectId: currentProjectId,
     enabled: Boolean(currentProjectId),
   });

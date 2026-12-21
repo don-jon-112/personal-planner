@@ -173,7 +173,7 @@ export default function Home() {
       </div>
 
       {/* Metrics Grid */}
-      <div className="grid gap-4 grid-cols-2 lg:grid-cols-4">
+      <div className="grid gap-4 grid-cols-2 xl:grid-cols-4">
         <Panel className="mb-0">
           <PanelContent className="flex items-center gap-4 py-5">
             <div className="w-12 h-12 rounded-full bg-primary/10 flex items-center justify-center text-primary shrink-0">

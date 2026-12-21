@@ -198,7 +198,7 @@ export default function ChangePasswordPage() {
   };
 
   return (
-    <Panel className="min-h-0 border-t-4 border-t-primary flex flex-col max-w-4xl mx-auto w-full">
+    <Panel className="min-h-0 flex flex-col max-w-4xl mx-auto w-full">
       <PanelHeader className="flex flex-col sm:flex-row items-start sm:items-center justify-between border-b pb-4 gap-4">
         <div>
           <PanelTitle className="text-2xl font-bold flex items-center gap-2">

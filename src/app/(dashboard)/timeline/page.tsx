@@ -696,7 +696,7 @@ const TaskRow = React.memo(function TaskRow({
               className={cn(
                 "w-[40px] shrink-0 border-r relative",
                 status === 'holiday' ? "bg-red-400/80 z-10" : 
-                status === 'weekend' ? "bg-black/80 z-10" : ""
+                status === 'weekend' ? "bg-muted/80 z-10" : ""
               )}
             />
           );
@@ -938,7 +938,7 @@ const EpicSegmentGroup = React.memo(function EpicSegmentGroup({
           {dates.map((date: Date) => {
             const status = getDayStatus(date, holidays);
             return (
-              <div key={date.toISOString()} className={cn("w-[40px] shrink-0 border-r", status === 'holiday' ? "bg-red-400/90" : status === 'weekend' ? "bg-black/90" : "")} />
+              <div key={date.toISOString()} className={cn("w-[40px] shrink-0 border-r", status === 'holiday' ? "bg-red-400/90" : status === 'weekend' ? "bg-muted" : "")} />
             );
           })}
         </div>
@@ -1823,7 +1823,7 @@ export default function TimelinePage() {
   }
 
   return (
-    <Panel className="h-[calc(100dvh-104px)] min-h-0 border-t-4 border-t-primary flex flex-col">
+    <Panel className="h-auto lg:h-[calc(100dvh-104px)] min-h-0 flex flex-col">
       <PanelHeader className="flex flex-col xl:flex-row items-start justify-between border-b-0 pb-3 gap-4 shrink-0">
         <div className="w-full xl:w-auto">
           <PanelTitle className="text-2xl font-bold text-secondary-foreground flex items-center gap-2 flex-wrap">
@@ -2094,7 +2094,7 @@ export default function TimelinePage() {
         </div>
       </PanelHeader>
 
-      <PanelContent className="flex-1 overflow-hidden p-0 flex flex-col m-6 border rounded-lg shadow-sm">
+      <PanelContent className="h-[70dvh] shrink-0 lg:h-auto lg:shrink lg:flex-1 overflow-hidden p-0 flex flex-col m-3 md:m-6 border rounded-lg shadow-sm">
         {(isLoadingEpics || isLoadingTasks) ? (
           <div className="flex-1 flex items-center justify-center text-muted-foreground">Loading timeline...</div>
         ) : orderedEpics.length === 0 ? (
@@ -2218,7 +2218,7 @@ export default function TimelinePage() {
                           key={date.toISOString()} 
                           className={cn(
                             "w-[40px] shrink-0 border-r flex flex-col items-center justify-center py-1 text-xs select-none",
-                            status === 'holiday' ? "bg-red-400 text-white" : status === 'weekend' ? "bg-black text-white" : "",
+                            status === 'holiday' ? "bg-red-400 text-white" : status === 'weekend' ? "bg-muted text-muted-foreground/70" : "",
                             isToday && !status && "bg-primary/10 text-primary font-bold"
                           )}
                         >

@@ -127,7 +127,7 @@ export default function NotesPage() {
   }
 
   return (
-    <Panel className="h-full border-t-4 border-t-primary">
+    <Panel className="h-full">
       <PanelHeader className="flex flex-col sm:flex-row items-start justify-between border-b-0 pb-0 gap-4">
         <div className="w-full sm:w-auto">
           <PanelTitle className="text-2xl font-bold text-secondary-foreground">Notes & Ideas</PanelTitle>
@@ -174,7 +174,7 @@ export default function NotesPage() {
         ) : (
           <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={handleDragEnd}>
             <SortableContext items={displayNotes.map(n => n.id)} strategy={rectSortingStrategy}>
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+              <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
                 {displayNotes.map((note) => (
                   <SortableNoteItem
                     key={note.id}

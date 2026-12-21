@@ -8,7 +8,7 @@ const Panel = React.forwardRef<
   <div
     ref={ref}
     className={cn(
-      "relative flex flex-col w-full min-w-0 mb-4 bg-card border border-border shadow-sm rounded-md",
+      "relative flex flex-col w-full min-w-0 mb-4 bg-card border border-border/60 rounded-[20px] shadow-[0_1px_2px_rgba(0,0,0,0.04),0_8px_24px_rgba(0,0,0,0.05)]",
       className
     )}
     {...props}
@@ -22,7 +22,7 @@ const PanelHeader = React.forwardRef<
 >(({ className, ...props }, ref) => (
   <div
     ref={ref}
-    className={cn("flex flex-col space-y-1.5 p-4 border-b border-border/50", className)}
+    className={cn("flex flex-col space-y-1.5 p-5 border-b border-border/60", className)}
     {...props}
   />
 ))
@@ -34,7 +34,7 @@ const PanelTitle = React.forwardRef<
 >(({ className, ...props }, ref) => (
   <h2
     ref={ref}
-    className={cn("text-lg font-medium leading-none tracking-tight text-secondary-foreground", className)}
+    className={cn("text-base font-semibold leading-none tracking-tight text-secondary-foreground", className)}
     {...props}
   />
 ))
@@ -56,7 +56,7 @@ const PanelContent = React.forwardRef<
   HTMLDivElement,
   React.HTMLAttributes<HTMLDivElement>
 >(({ className, ...props }, ref) => (
-  <div ref={ref} className={cn("p-4 pt-4", className)} {...props} />
+  <div ref={ref} className={cn("p-5", className)} {...props} />
 ))
 PanelContent.displayName = "PanelContent"
 

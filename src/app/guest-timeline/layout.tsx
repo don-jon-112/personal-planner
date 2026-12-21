@@ -21,7 +21,7 @@ export default function GuestLayout({
   return (
     <main className="flex-1 flex flex-col min-h-screen min-w-0 w-full">
       {/* Header (Top Nav) */}
-      <header className="h-14 bg-white dark:bg-card border-b border-border px-4 md:px-6 flex items-center justify-between shadow-sm z-50 relative">
+      <header className="h-14 bg-card border-b border-border px-4 md:px-6 flex items-center justify-between z-50 relative">
         <div className="flex items-center gap-2">
           <span className="font-bold text-lg text-primary tracking-tight">Personal Planner</span>
         </div>

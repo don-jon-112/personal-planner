@@ -692,7 +692,7 @@ export default function SettingsPage() {
   };
 
   return (
-    <Panel className="h-full border-t-4 border-t-primary flex flex-col">
+    <Panel className="h-full flex flex-col">
       <PanelHeader className="flex flex-col sm:flex-row items-start justify-between border-b-0 pb-2 gap-4">
         <div className="w-full sm:w-auto">
           <PanelTitle className="text-2xl font-bold text-secondary-foreground flex items-center gap-2">
@@ -937,7 +937,7 @@ export default function SettingsPage() {
                     </p>
                   </div>
 
-                  <div className="flex items-center gap-2 w-full sm:w-auto shrink-0 flex-wrap sm:flex-nowrap justify-end">
+                  <div className="flex items-center gap-2 w-full sm:w-auto flex-wrap justify-end">
                     <Button 
                       type="button"
                       onClick={() => setIsRedisConfigOpen(!isRedisConfigOpen)} 

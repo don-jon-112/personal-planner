@@ -688,13 +688,14 @@ export default function AssignmentLogsPage() {
       )}
 
       {/* Category Tabs */}
-      <div className="flex items-center gap-2 border-b pb-2 shrink-0">
+      <div className="segmented shrink-0">
         <button
           type="button"
           onClick={() => {
             setActiveTab("all");
             setCurrentPage(0);
           }}
+          aria-pressed={activeTab === "all"}
           className={cn(
             "flex items-center gap-2 px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer",
             activeTab === "all"
@@ -720,6 +721,7 @@ export default function AssignmentLogsPage() {
             setActiveTab("task");
             setCurrentPage(0);
           }}
+          aria-pressed={activeTab === "task"}
           className={cn(
             "flex items-center gap-2 px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer",
             activeTab === "task"
@@ -745,6 +747,7 @@ export default function AssignmentLogsPage() {
             setActiveTab("secret");
             setCurrentPage(0);
           }}
+          aria-pressed={activeTab === "secret"}
           className={cn(
             "flex items-center gap-2 px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer",
             activeTab === "secret"

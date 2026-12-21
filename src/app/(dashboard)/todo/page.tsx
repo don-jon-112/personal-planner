@@ -54,6 +54,9 @@ import { DataTablePagination } from "@/components/ui/pagination";
 import { usePermissions } from "@/hooks/use-permissions";
 import { fetchCachedTimelineData, saveProjectCacheToRedis, appendAssignmentLogToRedis } from "@/lib/cache-client";
 
+// Stable fallback while a query loads: a fresh [] on every render made the state-sync effects loop forever
+const NO_ITEMS: any[] = [];
+
 export default function TodoPage() {
   const [activeTab, setActiveTab] = useState<"tasks" | "epics">("tasks");
   const { projects, activeProject, isItemInActiveProject, isLoading: isProjectsLoading } = useProject();
@@ -66,19 +69,19 @@ export default function TodoPage() {
   const hasDelete = canDelete("todo");
 
   // Firestore Collections (Scoped to Active Project)
-  const { data: tasks = [], isLoading: isTasksLoading } = useCollection<any>("timelineTasks", {
+  const { data: tasks = NO_ITEMS, isLoading: isTasksLoading } = useCollection<any>("timelineTasks", {
     projectId: activeProject?.id,
     enabled: Boolean(activeProject?.id),
   });
-  const { data: epics = [], isLoading: isEpicsLoading } = useCollection<any>("timelineEpics", {
+  const { data: epics = NO_ITEMS, isLoading: isEpicsLoading } = useCollection<any>("timelineEpics", {
     projectId: activeProject?.id,
     enabled: Boolean(activeProject?.id),
   });
-  const { data: pics = [] } = useCollection<any>("timelinePics", {
+  const { data: pics = NO_ITEMS } = useCollection<any>("timelinePics", {
     projectId: activeProject?.id,
     enabled: Boolean(activeProject?.id),
   });
-  const { data: holidays = [] } = useCollection<any>("timelineHolidays");
+  const { data: holidays = NO_ITEMS } = useCollection<any>("timelineHolidays");
   const { statuses: taskStatuses, isCompletedStatus } = useTaskStatuses();
 
   const activeTasks = useMemo(() => {
@@ -699,7 +702,7 @@ export default function TodoPage() {
   }
 
   return (
-    <Panel className="h-full border-t-4 border-t-primary flex flex-col">
+    <Panel className="h-full flex flex-col">
       {/* Header */}
       <PanelHeader className="flex flex-col sm:flex-row items-start justify-between border-b-0 pb-1 gap-4">
         <div className="w-full sm:w-auto">
@@ -771,10 +774,11 @@ export default function TodoPage() {
 
       <PanelContent className="space-y-5 flex-1 overflow-auto">
         {/* Navigation Tabs */}
-        <div className="flex items-center gap-2 border-b pb-3">
+        <div className="segmented">
           <button
             type="button"
             onClick={() => setActiveTab("tasks")}
+            aria-pressed={activeTab === "tasks"}
             className={cn(
               "flex items-center gap-2 px-4 py-2 rounded-lg font-semibold text-sm transition-all duration-150",
               activeTab === "tasks"
@@ -799,6 +803,7 @@ export default function TodoPage() {
           <button
             type="button"
             onClick={() => setActiveTab("epics")}
+            aria-pressed={activeTab === "epics"}
             className={cn(
               "flex items-center gap-2 px-4 py-2 rounded-lg font-semibold text-sm transition-all duration-150",
               activeTab === "epics"

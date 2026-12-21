@@ -106,18 +106,18 @@ export function Sidebar() {
             type="button"
             onClick={() => toggleGroup(item.name)}
             className={cn(
-              "w-full flex items-center justify-between px-3 py-2 rounded transition-all duration-200 group text-sidebar-foreground/80 hover:text-white hover:bg-sidebar-accent/50",
-              isGroupActive && "text-white font-semibold"
+              "w-full flex items-center justify-between px-3 py-2 rounded-lg transition-all duration-200 group text-sidebar-foreground/80 hover:text-sidebar-accent-foreground hover:bg-sidebar-accent/50",
+              isGroupActive && "text-sidebar-accent-foreground font-medium"
             )}
           >
             <div className="flex items-center gap-2.5">
-              <item.icon className="w-4 h-4 opacity-80 group-hover:opacity-100 transition-opacity" />
+              <item.icon className="w-4 h-4 text-primary opacity-90 group-hover:opacity-100 transition-opacity" />
               <span className="text-sm">{item.name}</span>
             </div>
             {isOpen ? (
-              <ChevronDown className="w-4 h-4 text-sidebar-foreground/50 group-hover:text-white transition-colors" />
+              <ChevronDown className="w-4 h-4 text-sidebar-foreground/50 group-hover:text-sidebar-accent-foreground transition-colors" />
             ) : (
-              <ChevronRight className="w-4 h-4 text-sidebar-foreground/50 group-hover:text-white transition-colors" />
+              <ChevronRight className="w-4 h-4 text-sidebar-foreground/50 group-hover:text-sidebar-accent-foreground transition-colors" />
             )}
           </button>
 
@@ -136,14 +136,14 @@ export function Sidebar() {
                     className={cn(
                       "flex items-center gap-2.5 px-3 py-1.5 rounded text-xs transition-all duration-200 group relative",
                       isSubActive
-                        ? "bg-sidebar-accent text-white font-semibold"
-                        : "text-sidebar-foreground/70 hover:text-white hover:bg-sidebar-accent/40"
+                        ? "bg-sidebar-accent text-sidebar-accent-foreground font-medium"
+                        : "text-sidebar-foreground/70 hover:text-sidebar-accent-foreground hover:bg-sidebar-accent/40"
                     )}
                   >
                     {isSubActive && (
-                      <div className="absolute left-0 top-0 bottom-0 w-1 bg-primary rounded-l" />
+                      <span className="sr-only">(current)</span>
                     )}
-                    {SubIcon && <SubIcon className="w-3.5 h-3.5 opacity-80 group-hover:opacity-100" />}
+                    {SubIcon && <SubIcon className="w-3.5 h-3.5 text-primary opacity-90 group-hover:opacity-100" />}
                     <span>{subItem.name}</span>
                   </Link>
                 );
@@ -166,30 +166,30 @@ export function Sidebar() {
         key={item.name}
         href={item.href || "/"}
         className={cn(
-          "flex items-center gap-2.5 px-3 py-2 rounded transition-all duration-200 group relative text-sm",
+          "flex items-center gap-2.5 px-3 py-2 rounded-lg transition-all duration-200 group relative text-sm",
           isReallyActive
-            ? "bg-sidebar-accent text-white font-semibold"
-            : "text-sidebar-foreground/80 hover:text-white hover:bg-sidebar-accent/50"
+            ? "bg-sidebar-accent text-sidebar-accent-foreground font-medium"
+            : "text-sidebar-foreground/80 hover:text-sidebar-accent-foreground hover:bg-sidebar-accent/50"
         )}
       >
         {/* Active Indicator Bar */}
         {isReallyActive && (
-          <div className="absolute left-0 top-0 bottom-0 w-1 bg-primary rounded-l" />
+          <span className="sr-only">(current)</span>
         )}
-        <item.icon className="w-4 h-4 opacity-80 group-hover:opacity-100 transition-opacity" />
+        <item.icon className="w-4 h-4 text-primary opacity-90 group-hover:opacity-100 transition-opacity" />
         <span>{item.name}</span>
       </Link>
     );
   };
 
   return (
-    <aside className="hidden md:flex w-64 bg-sidebar text-sidebar-foreground flex-col h-screen sticky top-0 shadow-xl z-20 shrink-0">
+    <aside className="hidden md:flex w-64 bg-sidebar backdrop-blur-xl text-sidebar-foreground flex-col h-screen sticky top-0 border-r border-sidebar-border z-20 shrink-0">
       {/* Site Title */}
       <div className="p-4 flex items-center gap-3 border-b border-sidebar-accent/50">
-        <div className="w-8 h-8 rounded-full bg-sidebar-foreground text-sidebar flex items-center justify-center font-bold">
+        <div className="w-8 h-8 rounded-lg bg-primary text-white flex items-center justify-center font-bold">
           <Bug className="w-5 h-5" />
         </div>
-        <h1 className="text-xl font-bold tracking-wide">Planner Web</h1>
+        <h1 className="text-base font-semibold">Planner Web</h1>
       </div>
       
       {/* Profile Quick Info */}
@@ -249,8 +249,8 @@ export function Sidebar() {
         <Link
           href="/change-password"
           className={cn(
-            "flex items-center gap-3 px-3 py-2 rounded text-sm transition-all duration-200 group text-sidebar-foreground/80 hover:text-white hover:bg-sidebar-accent/50",
-            pathname === "/change-password" && "bg-sidebar-accent text-white font-semibold"
+            "flex items-center gap-3 px-3 py-2 rounded-lg text-sm transition-all duration-200 group text-sidebar-foreground/80 hover:text-sidebar-accent-foreground hover:bg-sidebar-accent/50",
+            pathname === "/change-password" && "bg-sidebar-accent text-sidebar-accent-foreground font-medium"
           )}
         >
           <KeyRound className="w-4 h-4 opacity-80 group-hover:opacity-100 transition-opacity" />
@@ -260,8 +260,8 @@ export function Sidebar() {
           <Link
             href="/settings"
             className={cn(
-              "flex items-center gap-3 px-3 py-2 rounded text-sm transition-all duration-200 group text-sidebar-foreground/80 hover:text-white hover:bg-sidebar-accent/50",
-              pathname === "/settings" && "bg-sidebar-accent text-white font-semibold"
+              "flex items-center gap-3 px-3 py-2 rounded-lg text-sm transition-all duration-200 group text-sidebar-foreground/80 hover:text-sidebar-accent-foreground hover:bg-sidebar-accent/50",
+              pathname === "/settings" && "bg-sidebar-accent text-sidebar-accent-foreground font-medium"
             )}
           >
             <Settings className="w-4 h-4 opacity-80 group-hover:opacity-100 transition-opacity" />

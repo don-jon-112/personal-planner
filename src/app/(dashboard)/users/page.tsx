@@ -683,10 +683,11 @@ export default function UsersRolesPage() {
       {/* Tabs and Filters */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-2 border-b border-border">
         {/* Navigation Tabs */}
-        <div className="flex items-center gap-2 bg-muted/60 p-1 rounded-lg border border-border w-fit">
+        <div className="segmented">
           <button
             type="button"
             onClick={() => setActiveTab("users")}
+            aria-pressed={activeTab === "users"}
             className={cn(
               "flex items-center gap-2 px-4 py-1.5 rounded-md text-sm font-medium transition-all",
               activeTab === "users"
@@ -703,6 +704,7 @@ export default function UsersRolesPage() {
           <button
             type="button"
             onClick={() => setActiveTab("roles")}
+            aria-pressed={activeTab === "roles"}
             className={cn(
               "flex items-center gap-2 px-4 py-1.5 rounded-md text-sm font-medium transition-all",
               activeTab === "roles"

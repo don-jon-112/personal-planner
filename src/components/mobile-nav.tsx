@@ -75,8 +75,8 @@ export function MobileNav() {
             type="button"
             onClick={() => toggleGroup(item.name)}
             className={cn(
-              "w-full flex items-center justify-between px-3 py-2.5 rounded transition-all duration-200 group text-sidebar-foreground/80 hover:text-white hover:bg-sidebar-accent/50",
-              isGroupActive && "text-white font-semibold"
+              "w-full flex items-center justify-between px-3 py-2.5 rounded-lg transition-all duration-200 group text-sidebar-foreground/80 hover:text-sidebar-accent-foreground hover:bg-sidebar-accent/50",
+              isGroupActive && "text-sidebar-accent-foreground font-medium"
             )}
           >
             <div className="flex items-center gap-3">
@@ -84,9 +84,9 @@ export function MobileNav() {
               <span className="text-sm font-medium">{item.name}</span>
             </div>
             {isOpen ? (
-              <ChevronDown className="w-4 h-4 text-sidebar-foreground/50 group-hover:text-white transition-colors" />
+              <ChevronDown className="w-4 h-4 text-sidebar-foreground/50 group-hover:text-sidebar-accent-foreground transition-colors" />
             ) : (
-              <ChevronRight className="w-4 h-4 text-sidebar-foreground/50 group-hover:text-white transition-colors" />
+              <ChevronRight className="w-4 h-4 text-sidebar-foreground/50 group-hover:text-sidebar-accent-foreground transition-colors" />
             )}
           </button>
 
@@ -103,14 +103,14 @@ export function MobileNav() {
                     href={subItem.href}
                     onClick={() => setOpen(false)}
                     className={cn(
-                      "flex items-center gap-2.5 px-3 py-2 rounded text-xs transition-all duration-200 group relative",
+                      "flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs transition-all duration-200 group relative",
                       isSubActive
-                        ? "bg-sidebar-accent text-white font-semibold"
-                        : "text-sidebar-foreground/70 hover:text-white hover:bg-sidebar-accent/40"
+                        ? "bg-sidebar-accent text-sidebar-accent-foreground font-medium"
+                        : "text-sidebar-foreground/70 hover:text-sidebar-accent-foreground hover:bg-sidebar-accent/40"
                     )}
                   >
                     {isSubActive && (
-                      <div className="absolute left-0 top-0 bottom-0 w-1 bg-primary rounded-l" />
+                      <span className="sr-only">(current)</span>
                     )}
                     {SubIcon && <SubIcon className="w-4 h-4 opacity-80 group-hover:opacity-100" />}
                     <span>{subItem.name}</span>
@@ -135,14 +135,14 @@ export function MobileNav() {
         href={item.href || "/"}
         onClick={() => setOpen(false)}
         className={cn(
-          "flex items-center gap-3 px-3 py-2.5 rounded transition-all duration-200 group relative text-sm",
+          "flex items-center gap-3 px-3 py-2.5 rounded-lg transition-all duration-200 group relative text-sm",
           isReallyActive
-            ? "bg-sidebar-accent text-white font-semibold"
-            : "text-sidebar-foreground/80 hover:text-white hover:bg-sidebar-accent/50"
+            ? "bg-sidebar-accent text-sidebar-accent-foreground font-medium"
+            : "text-sidebar-foreground/80 hover:text-sidebar-accent-foreground hover:bg-sidebar-accent/50"
         )}
       >
         {isReallyActive && (
-          <div className="absolute left-0 top-0 bottom-0 w-1 bg-primary rounded-l" />
+          <span className="sr-only">(current)</span>
         )}
         <item.icon className="w-5 h-5 opacity-80 group-hover:opacity-100 transition-opacity" />
         <span>{item.name}</span>
@@ -166,15 +166,15 @@ export function MobileNav() {
             onClick={() => setOpen(false)}
           />
           
-          <div className="relative w-64 max-w-[80%] bg-sidebar text-sidebar-foreground h-full shadow-2xl flex flex-col z-50 animate-in slide-in-from-left duration-300">
+          <div className="relative w-64 max-w-[80%] bg-sidebar backdrop-blur-xl text-sidebar-foreground h-full shadow-2xl flex flex-col z-50 animate-in slide-in-from-left duration-300">
             <div className="p-4 flex items-center justify-between border-b border-sidebar-accent/50">
               <div className="flex items-center gap-3">
-                <div className="w-8 h-8 rounded-full bg-sidebar-foreground text-sidebar flex items-center justify-center font-bold">
+                <div className="w-8 h-8 rounded-lg bg-primary text-white flex items-center justify-center font-bold">
                   <Bug className="w-5 h-5" />
                 </div>
                 <div className="flex flex-col">
                   <div className="flex items-center gap-2">
-                    <h1 className="text-xl font-bold tracking-wide">Planner</h1>
+                    <h1 className="text-base font-semibold">Planner</h1>
                     {isOnline ? (
                       <span title="Online Mode"><Cloud className="w-3 h-3 text-green-500" /></span>
                     ) : (
@@ -185,7 +185,7 @@ export function MobileNav() {
               </div>
               <button 
                 onClick={() => setOpen(false)}
-                className="p-2 text-sidebar-foreground/70 hover:text-white focus:outline-none"
+                className="p-2 text-sidebar-foreground/70 hover:text-sidebar-accent-foreground focus:outline-none"
               >
                 <X className="w-5 h-5" />
               </button>
@@ -224,8 +224,8 @@ export function MobileNav() {
                 href="/change-password"
                 onClick={() => setOpen(false)}
                 className={cn(
-                  "flex items-center gap-3 px-3 py-2.5 rounded text-sm transition-all duration-200 group text-sidebar-foreground/80 hover:text-white hover:bg-sidebar-accent/50",
-                  pathname === "/change-password" && "bg-sidebar-accent text-white font-semibold"
+                  "flex items-center gap-3 px-3 py-2.5 rounded text-sm transition-all duration-200 group text-sidebar-foreground/80 hover:text-sidebar-accent-foreground hover:bg-sidebar-accent/50",
+                  pathname === "/change-password" && "bg-sidebar-accent text-sidebar-accent-foreground font-medium"
                 )}
               >
                 <KeyRound className="w-5 h-5 opacity-80 group-hover:opacity-100 transition-opacity" />
@@ -236,8 +236,8 @@ export function MobileNav() {
                   href="/settings"
                   onClick={() => setOpen(false)}
                   className={cn(
-                    "flex items-center gap-3 px-3 py-2.5 rounded text-sm transition-all duration-200 group text-sidebar-foreground/80 hover:text-white hover:bg-sidebar-accent/50",
-                    pathname === "/settings" && "bg-sidebar-accent text-white font-semibold"
+                    "flex items-center gap-3 px-3 py-2.5 rounded text-sm transition-all duration-200 group text-sidebar-foreground/80 hover:text-sidebar-accent-foreground hover:bg-sidebar-accent/50",
+                    pathname === "/settings" && "bg-sidebar-accent text-sidebar-accent-foreground font-medium"
                   )}
                 >
                   <Settings className="w-5 h-5 opacity-80 group-hover:opacity-100 transition-opacity" />

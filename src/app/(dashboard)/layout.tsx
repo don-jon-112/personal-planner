@@ -7,6 +7,7 @@ import { SidebarProvider, useSidebar } from "@/components/sidebar-context";
 import { ProjectProvider } from "@/components/project-context";
 import { AuthProvider, useAuth } from "@/components/auth-context";
 import { ProjectSwitcher } from "@/components/project-switcher";
+import { Spotlight } from "@/components/spotlight";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { PanelLeftClose, PanelLeftOpen, LogOut, ShieldCheck, KeyRound } from "lucide-react";
@@ -24,7 +25,7 @@ function HeaderNav() {
     .toUpperCase() || "AD";
 
   return (
-    <header className="h-14 bg-white dark:bg-card border-b border-border px-4 md:px-6 flex items-center justify-between shadow-xs z-50 relative">
+    <header className="h-14 bg-card/70 backdrop-blur-xl border-b border-border/60 px-4 md:px-6 flex items-center justify-between z-50 relative">
       <div className="flex items-center gap-3">
         <MobileNav />
         <Button
@@ -43,8 +44,9 @@ function HeaderNav() {
       </div>
       <div className="flex-1" /> {/* Spacer */}
       <div className="flex items-center gap-3 sm:gap-4 text-sm font-medium">
+        <Spotlight />
         <ThemeToggle />
-        <div className="hidden sm:flex items-center gap-2">
+        <div className="hidden xl:flex items-center gap-2 whitespace-nowrap">
           <span className="text-muted-foreground">
             Welcome, <strong className="text-foreground">{displayName}</strong>
           </span>
@@ -69,7 +71,7 @@ function HeaderNav() {
             title="Ganti Password Akun"
           >
             <KeyRound className="w-4 h-4 text-primary" />
-            <span className="hidden lg:inline text-xs">Ganti Password</span>
+            <span className="hidden xl:inline text-xs">Ganti Password</span>
           </Button>
         </Link>
         <Button
@@ -80,7 +82,7 @@ function HeaderNav() {
           title="Sign out"
         >
           <LogOut className="w-4 h-4" />
-          <span className="hidden md:inline text-xs">Logout</span>
+          <span className="hidden xl:inline text-xs">Logout</span>
         </Button>
       </div>
     </header>
@@ -100,7 +102,7 @@ export default function DashboardLayout({
           <main className="flex-1 flex flex-col min-h-screen min-w-0 w-full">
             <HeaderNav />
             {/* Main Content Area */}
-            <div className="p-6 flex-1 flex flex-col min-h-0 min-w-0">
+            <div className="p-4 md:p-6 flex-1 flex flex-col min-h-0 min-w-0">
               {children}
             </div>
           </main>

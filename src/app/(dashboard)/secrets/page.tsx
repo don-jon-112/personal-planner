@@ -523,7 +523,7 @@ export default function SecretsPage() {
   }
 
   return (
-    <Panel className="h-full border-t-4 border-t-primary flex flex-col">
+    <Panel className="h-full flex flex-col">
       {/* Header */}
       <PanelHeader className="flex flex-col sm:flex-row items-start justify-between border-b-0 pb-1 gap-4">
         <div className="w-full sm:w-auto">

@@ -131,7 +131,7 @@ export default function BugsPage() {
   }
 
   return (
-    <Panel className="h-full border-t-4 border-t-primary">
+    <Panel className="h-full">
       <PanelHeader className="flex flex-col sm:flex-row items-start justify-between border-b-0 pb-0 gap-4">
         <div className="w-full sm:w-auto">
           <PanelTitle className="text-2xl font-bold text-secondary-foreground flex items-center gap-2 flex-wrap">
@@ -176,9 +176,10 @@ export default function BugsPage() {
           </div>
 
           {/* View Switcher Toggle */}
-          <div className="flex items-center bg-muted/60 p-1 rounded-lg border border-border/50">
+          <div className="segmented">
             <button
               onClick={() => setViewMode("kanban")}
+              aria-pressed={viewMode === "kanban"}
               className={cn(
                 "flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-semibold transition-all",
                 viewMode === "kanban"
@@ -191,6 +192,7 @@ export default function BugsPage() {
             </button>
             <button
               onClick={() => setViewMode("table")}
+              aria-pressed={viewMode === "table"}
               className={cn(
                 "flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-semibold transition-all",
                 viewMode === "table"
@@ -213,7 +215,7 @@ export default function BugsPage() {
             onDragStart={handleDragStart}
             onDragEnd={handleDragEnd}
           >
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
               {COLUMNS.map((col) => {
                 const columnBugs = filteredBugs.filter(
                   (b: any) => (b.status || "Open") === col.id
