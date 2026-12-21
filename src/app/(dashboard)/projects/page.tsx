@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useProject } from "@/components/project-context";
 import { ProjectDialog } from "@/components/project-dialog";
 import { Project, PROJECT_STATUSES } from "@/types/project";
+import { isStatusDone, TaskStatus } from "@/hooks/use-task-statuses";
 import { useCollection } from "@/hooks/use-firestore";
 import { useConfirm, useAlertModal } from "@/components/confirm-dialog-provider";
 import { Button, buttonVariants } from "@/components/ui/button";
@@ -38,6 +39,7 @@ export default function ProjectsPage() {
   const { projects, activeProjectId, setActiveProjectId, deleteProject } = useProject();
   const { data: allTasks } = useCollection<any>("timelineTasks");
   const { data: allBugs } = useCollection<any>("bugReports");
+  const { data: allStatuses } = useCollection<TaskStatus>("timelineStatuses");
 
   const { canEdit, canDelete } = usePermissions();
   const { isSuperAdmin } = useAuth();
@@ -100,9 +102,9 @@ export default function ProjectsPage() {
     const bugs = (allBugs || []).filter((b: any) => isMatching(b.projectId));
 
     const totalTasks = tasks.length;
-    const completedTasks = tasks.filter(
-      (t: any) => t.status === "DONE" || t.status === "Done" || t.status === "Completed"
-    ).length;
+    // "Done Category" from Task Status, per project: same rule as the epic progress on Task Plan
+    const statuses = (allStatuses || []).filter((s) => isMatching(s.projectId));
+    const completedTasks = tasks.filter((t: any) => isStatusDone(t.status, statuses)).length;
     const inProgressTasks = tasks.filter(
       (t: any) =>
         t.status === "ON PROGRESS" ||

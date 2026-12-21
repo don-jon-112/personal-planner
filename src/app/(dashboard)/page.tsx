@@ -9,6 +9,7 @@ import {
 } from "@/components/ui/panel";
 import { Bug, CheckSquare, Clock, CheckCircle2, ArrowRight, Layers, Lock, ShieldAlert } from "lucide-react";
 import { useCollection } from "@/hooks/use-firestore";
+import { useTaskStatuses } from "@/hooks/use-task-statuses";
 import { formatDistanceToNow } from "date-fns";
 import { useProject } from "@/components/project-context";
 import { usePermissions } from "@/hooks/use-permissions";
@@ -21,6 +22,7 @@ export default function Home() {
   const { projects, activeProject, isItemInActiveProject, isLoading } = useProject();
   const { canView } = usePermissions();
   const { isSuperAdmin } = useAuth();
+  const { isCompletedStatus } = useTaskStatuses();
 
   const { data: allTasks } = useCollection<any>("timelineTasks", {
     projectId: activeProject?.id,
@@ -91,9 +93,8 @@ export default function Home() {
       t.status === "Pending" ||
       t.status === "Doing"
   ).length;
-  const completedTasks = tasks.filter(
-    (t: any) => t.status === "DONE" || t.status === "Done" || t.status === "Completed"
-  ).length;
+  // "Done Category" from Task Status, same rule as the epic progress on Task Plan
+  const completedTasks = tasks.filter((t: any) => isCompletedStatus(t.status)).length;
   const activeBugs = bugs.filter(
     (b: any) => b.status !== "Closed" && b.status !== "Resolved" && b.status !== "Done"
   ).length;
