@@ -26,6 +26,7 @@ import { useAuth } from "@/components/auth-context";
 import { serverTimestamp } from "firebase/firestore";
 import { appendAssignmentLogToRedis, saveProjectCacheToRedis } from "@/lib/cache-client";
 import { useTaskStatuses } from "@/hooks/use-task-statuses";
+import { EpicSelect } from "./epic-select";
 import {
   Table,
   TableBody,
@@ -560,21 +561,13 @@ export function TaskDialog({
             {/* Epic Selection */}
             <div className="space-y-2">
               <Label>Epic {fromTimeline && !readOnly && <span className="text-destructive">*</span>}</Label>
-              <select
-                {...form.register("epicId")}
+              <EpicSelect
+                epics={filteredEpics}
+                value={form.watch("epicId")}
+                onChange={(epicId) => form.setValue("epicId", epicId, { shouldDirty: true, shouldValidate: true })}
+                emptyLabel={fromTimeline ? "Select an Epic" : "None (Backlog)"}
                 disabled={readOnly}
-                className={cn(
-                  "flex h-10 w-full items-center justify-between rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring",
-                  readOnly && "bg-muted text-muted-foreground cursor-not-allowed opacity-90"
-                )}
-              >
-                <option value="">{fromTimeline ? "Select an Epic" : "None (Backlog)"}</option>
-                {filteredEpics?.map((epic: any) => (
-                  <option key={epic.id} value={epic.id}>
-                    {epic.name}
-                  </option>
-                ))}
-              </select>
+              />
               {form.formState.errors.epicId && (
                 <p className="text-xs text-destructive">{form.formState.errors.epicId.message}</p>
               )}

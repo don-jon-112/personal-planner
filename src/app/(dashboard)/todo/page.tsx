@@ -425,6 +425,16 @@ export default function TodoPage() {
     setEpicPage(1);
   }, [epicSearchQuery, epicSortConfig, epicPageSize]);
 
+  // Switching project: page numbers and filters belong to the previous project. Without this, staying on
+  // page 2+ and switching to a project with fewer epics/tasks showed an empty table until a refresh.
+  useEffect(() => {
+    setTaskPage(1);
+    setEpicPage(1);
+    setStatusFilters([]);
+    setPicFilters([]);
+    setEpicFilters([]);
+  }, [activeProject?.id]);
+
   const toggleStatusFilter = (status: string) => {
     setStatusFilters((prev) =>
       prev.includes(status) ? prev.filter((s) => s !== status) : [...prev, status]
@@ -593,13 +603,16 @@ export default function TodoPage() {
   }, [localEpics, localTasks, activeTasks, epicSearchQuery, epicSortConfig]);
 
   // Paginated Tasks & Epics
+  // never slice past the last page (e.g. the last row of the last page was deleted)
   const paginatedTasks = useMemo(() => {
-    const start = (taskPage - 1) * taskPageSize;
+    const page = Math.min(taskPage, Math.max(1, Math.ceil(processedTasks.length / taskPageSize)));
+    const start = (page - 1) * taskPageSize;
     return processedTasks.slice(start, start + taskPageSize);
   }, [processedTasks, taskPage, taskPageSize]);
 
   const paginatedEpics = useMemo(() => {
-    const start = (epicPage - 1) * epicPageSize;
+    const page = Math.min(epicPage, Math.max(1, Math.ceil(processedEpics.length / epicPageSize)));
+    const start = (page - 1) * epicPageSize;
     return processedEpics.slice(start, start + epicPageSize);
   }, [processedEpics, epicPage, epicPageSize]);
 
