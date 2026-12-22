@@ -4,7 +4,7 @@ import { useEffect, useState, useRef } from "react";
 import { Panel, PanelHeader, PanelTitle, PanelDescription, PanelContent } from "@/components/ui/panel";
 import { Settings as SettingsIcon, Eye, EyeOff } from "lucide-react";
 import { useDocument, useSetDocument } from "@/hooks/use-firestore";
-import { menuItems } from "@/config/menu";
+import { menuItems, DEFAULT_HIDDEN_MENUS } from "@/config/menu";
 import { Switch } from "@/components/ui/switch";
 import { Button } from "@/components/ui/button";
 import { CloudUpload, CloudDownload, Server, ServerOff, Database, FileDown, FileUp, Loader2, Clock, RefreshCw, Zap } from "lucide-react";
@@ -52,14 +52,25 @@ function cleanUndefined(obj: any): any {
   return clean;
 }
 
+const SETTINGS_TABS = [
+  { key: "database", label: "Database" },
+  { key: "backup", label: "Backup & Restore" },
+  { key: "sync", label: "Synchronization" },
+  { key: "menu", label: "Menu Visibility" },
+  { key: "about", label: "About" },
+] as const;
+
+type SettingsTabKey = (typeof SETTINGS_TABS)[number]["key"];
+
 export default function SettingsPage() {
+  const [activeTab, setActiveTab] = useState<SettingsTabKey>("database");
   const confirm = useConfirm();
   const alertModal = useAlertModal();
   const queryClient = useQueryClient();
   const { data: menuSettings, isLoading } = useDocument<any>("appSettings", "menu");
   const { mutate: setMenuSettings } = useSetDocument("appSettings");
   
-  const [hiddenMenus, setHiddenMenus] = useState<string[]>([]);
+  const [hiddenMenus, setHiddenMenus] = useState<string[]>(DEFAULT_HIDDEN_MENUS);
   const [isSyncingUp, setIsSyncingUp] = useState(false);
   const [isSyncingDown, setIsSyncingDown] = useState(false);
   const [isOnline, setIsOnline] = useState(false);
@@ -704,13 +715,33 @@ export default function SettingsPage() {
 
             <PanelContent className="flex-1 overflow-auto p-4 sm:p-6 lg:p-8">
         <div className="w-full max-w-[1600px] mx-auto">
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 items-start">
+          <div role="tablist" aria-label="Settings sections" className="mb-6 flex flex-wrap gap-1 border-b">
+            {SETTINGS_TABS.map((t) => (
+              <button
+                key={t.key}
+                type="button"
+                role="tab"
+                aria-selected={activeTab === t.key}
+                onClick={() => setActiveTab(t.key)}
+                className={cn(
+                  "px-4 py-2 text-sm font-medium border-b-2 -mb-px transition-colors cursor-pointer",
+                  activeTab === t.key
+                    ? "border-primary text-primary"
+                    : "border-transparent text-muted-foreground hover:text-foreground"
+                )}
+              >
+                {t.label}
+              </button>
+            ))}
+          </div>
+          <div className="grid grid-cols-1 gap-6 items-start max-w-4xl">
             
             {/* ==================== KOLOM KIRI ==================== */}
-            <div className="space-y-6">
-              <DatabaseProviderSection />
+            <div className="space-y-6 empty:hidden">
+              {activeTab === "database" && <DatabaseProviderSection />}
 
               {/* Local File Backup & Restore Section */}
+          {activeTab === "backup" && (
           <section className="bg-card border rounded-xl p-6 shadow-sm space-y-6">
             <div>
               <h2 className="text-lg font-semibold flex items-center gap-2">
@@ -796,10 +827,12 @@ export default function SettingsPage() {
               </div>
             </div>
           </section>
+          )}
             </div>
 
             {/* ==================== KOLOM KANAN ==================== */}
-            <div className="space-y-6">
+            <div className="space-y-6 empty:hidden">
+          {activeTab === "sync" && (
               <section className="bg-card border rounded-xl p-6 shadow-sm">
             <div className="mb-6">
               <h2 className="text-lg font-semibold flex items-center gap-2">
@@ -1039,7 +1072,9 @@ export default function SettingsPage() {
               </div>
             </div>
           </section>
+          )}
 
+          {activeTab === "menu" && (
               <section className="bg-card border rounded-xl p-6 shadow-sm">
             <div className="mb-6">
               <h2 className="text-lg font-semibold flex items-center gap-2">
@@ -1136,8 +1171,10 @@ export default function SettingsPage() {
               </div>
             )}
           </section>
+          )}
 
               {/* Application Credit Section */}
+          {activeTab === "about" && (
           <section className="bg-card border rounded-xl p-6 shadow-sm">
             <div className="flex items-center gap-4">
               <div className="w-12 h-12 rounded-full bg-primary/10 border border-primary/20 text-primary flex items-center justify-center font-extrabold text-base shrink-0">
@@ -1157,6 +1194,7 @@ export default function SettingsPage() {
               </div>
             </div>
           </section>
+          )}
             </div>
 
           </div>

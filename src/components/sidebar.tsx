@@ -15,7 +15,7 @@ import {
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 
-import { projectMenuItems, globalMenuItems, MenuItem } from "@/config/menu";
+import { projectMenuItems, globalMenuItems, MenuItem, resolveHiddenMenus } from "@/config/menu";
 import { useDocument } from "@/hooks/use-firestore";
 import { useEffect, useState, useMemo } from "react";
 import { ProjectSwitcher } from "@/components/project-switcher";
@@ -81,7 +81,7 @@ export function Sidebar() {
     setOpenGroups((prev) => ({ ...prev, [name]: !prev[name] }));
   };
 
-  const hiddenMenus = menuSettings?.hiddenMenus || [];
+  const hiddenMenus = resolveHiddenMenus(menuSettings?.hiddenMenus);
 
   if (isSidebarHidden) return null;
 

@@ -6,7 +6,7 @@ import { usePathname } from "next/navigation";
 import { Menu, X, Bug, Settings, Cloud, CloudOff, ChevronDown, ChevronRight, KeyRound } from "lucide-react";
 import { cn } from "@/lib/utils";
 
-import { projectMenuItems, globalMenuItems, MenuItem } from "@/config/menu";
+import { projectMenuItems, globalMenuItems, MenuItem, resolveHiddenMenus } from "@/config/menu";
 import { useDocument } from "@/hooks/use-firestore";
 import { ProjectSwitcher } from "@/components/project-switcher";
 import { usePermissions } from "@/hooks/use-permissions";
@@ -53,7 +53,7 @@ export function MobileNav() {
     setOpenGroups((prev) => ({ ...prev, [name]: !prev[name] }));
   };
 
-  const hiddenMenus = menuSettings?.hiddenMenus || [];
+  const hiddenMenus = resolveHiddenMenus(menuSettings?.hiddenMenus);
 
   const renderMenuItem = (item: MenuItem) => {
     if (item.children) {

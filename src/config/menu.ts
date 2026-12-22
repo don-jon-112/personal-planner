@@ -60,3 +60,11 @@ export const menuItems: MenuItem[] = [
   ...projectMenuItems,
   ...globalMenuItems,
 ];
+
+/** Menus hidden until a user explicitly enables them in Settings > Menu Visibility. */
+export const DEFAULT_HIDDEN_MENUS: string[] = ["/fe-api"];
+
+/** Saved setting wins; when nothing has been saved yet, fall back to the defaults. */
+export function resolveHiddenMenus(saved?: string[] | null): string[] {
+  return Array.isArray(saved) ? saved : DEFAULT_HIDDEN_MENUS;
+}

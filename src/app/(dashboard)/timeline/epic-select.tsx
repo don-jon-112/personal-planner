@@ -112,7 +112,7 @@ export function EpicSelect({
             {pageItems.map((e) => option(e.id, e.name || "(no name)"))}
           </ul>
           {totalPages > 1 && (
-            <div className="flex items-center justify-between border-t mt-1 pt-1 px-1 text-xs text-muted-foreground">
+            <div className="flex items-center justify-center gap-2 border-t mt-1 pt-1 px-1 text-xs text-muted-foreground">
               <button
                 type="button"
                 aria-label="Previous page"

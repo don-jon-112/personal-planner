@@ -7,7 +7,6 @@ import { SidebarProvider, useSidebar } from "@/components/sidebar-context";
 import { ProjectProvider } from "@/components/project-context";
 import { AuthProvider, useAuth } from "@/components/auth-context";
 import { ProjectSwitcher } from "@/components/project-switcher";
-import { Spotlight } from "@/components/spotlight";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { PanelLeftClose, PanelLeftOpen, LogOut, ShieldCheck, KeyRound } from "lucide-react";
@@ -44,7 +43,6 @@ function HeaderNav() {
       </div>
       <div className="flex-1" /> {/* Spacer */}
       <div className="flex items-center gap-3 sm:gap-4 text-sm font-medium">
-        <Spotlight />
         <ThemeToggle />
         <div className="hidden xl:flex items-center gap-2 whitespace-nowrap">
           <span className="text-muted-foreground">
