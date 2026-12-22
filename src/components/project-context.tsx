@@ -17,6 +17,8 @@ interface ProjectContextType {
   setActiveProjectId: (id: string) => void;
   isLoading: boolean;
   createProject: (data: Omit<Project, "id">) => Promise<string | undefined>;
+  createDefaultProject: () => Promise<void>;
+  hasDefaultProject: boolean;
   updateProject: (id: string, data: Partial<Project>) => Promise<void>;
   deleteProject: (id: string) => Promise<void>;
   isItemInActiveProject: (itemProjectId?: string) => boolean;
@@ -26,12 +28,23 @@ const ProjectContext = createContext<ProjectContextType | undefined>(undefined);
 
 const LOCAL_STORAGE_KEY = "planner_active_project_id";
 
+// Fixed document ID for the system default project. Creating it via upsert on a
+// fixed ID makes initialization idempotent: concurrent/repeated runs (strict mode,
+// re-renders, two users on an empty DB) converge on one document instead of
+// producing several "Main Project" entries with random IDs.
+export const DEFAULT_PROJECT_ID = "main";
+
+function normalizeKey(key?: string) {
+  return (key || "").trim().toUpperCase();
+}
+
 export function ProjectProvider({ children }: { children: React.ReactNode }) {
-  const { data: rawProjects, isLoading } = useCollection<Project>("projects");
+  const { data: rawProjects, isLoading, refetch } = useCollection<Project>("projects");
   const { mutateAsync: addProject } = useAddDocument("projects");
   const { mutateAsync: updateProjectDoc } = useUpdateDocument("projects");
   const { mutateAsync: deleteProjectDoc } = useDeleteDocument("projects");
   const { mutateAsync: addStatusDoc } = useAddDocument("timelineStatuses");
+  const { mutateAsync: upsertStatusDoc } = useUpdateDocument("timelineStatuses");
 
   const [activeProjectId, setActiveProjectIdState] = useState<string | null>(null);
   const queryClient = useQueryClient();
@@ -75,6 +88,9 @@ export function ProjectProvider({ children }: { children: React.ReactNode }) {
   // Self-Healing Migration: Automatically backfill legacy documents created before multi-project support
   useEffect(() => {
     if (!defaultProject?.id || hasSelfHealedRef.current) return;
+    // Ambiguous default (duplicate default projects): do not guess which one legacy
+    // documents belong to, otherwise unassigned PICs/tasks get glued to the wrong copy.
+    if ((rawProjects || []).filter((p) => p.isDefault).length > 1) return;
     if (typeof window !== "undefined" && sessionStorage.getItem("planner_legacy_migrated")) {
       hasSelfHealedRef.current = true;
       return;
@@ -145,44 +161,51 @@ export function ProjectProvider({ children }: { children: React.ReactNode }) {
     };
 
     performSelfHealing();
-  }, [defaultProject?.id, defaultProject?.name, queryClient]);
+  }, [defaultProject?.id, defaultProject?.name, rawProjects, queryClient]);
 
-  // Auto-initialize default project if collection is loaded and completely empty
-  useEffect(() => {
-    if (!isLoading && rawProjects && rawProjects.length === 0) {
-      const initDefaultProject = async () => {
-        try {
-          const res: any = await addProject({
-            name: "Main Project",
-            key: "MAIN",
-            color: "#3b82f6",
-            status: "ACTIVE",
-            description: "Default workspace for tasks and timeline",
-            isDefault: true,
-          });
-          if (res?.id) {
-            setActiveProjectIdState(res.id);
-            if (typeof window !== "undefined") {
-              localStorage.setItem(LOCAL_STORAGE_KEY, res.id);
-            }
-            // Auto-seed default statuses for initial project
-            for (const def of DEFAULT_TASK_STATUSES) {
-              await addStatusDoc({
-                name: def.name,
-                color: def.color,
-                order: def.order,
-                isCompleted: Boolean(def.isCompleted),
-                projectId: res.id,
-              });
-            }
-          }
-        } catch (e) {
-          console.error("Failed to initialize default project:", e);
-        }
-      };
-      initDefaultProject();
+  // True when a default / MAIN project already exists (used to hide the template button)
+  const hasDefaultProject = useMemo(
+    () => (rawProjects || []).some((p) => p.isDefault || normalizeKey(p.key) === "MAIN"),
+    [rawProjects]
+  );
+
+  // Manual "Main Project" template. Never runs automatically. Re-reads the collection
+  // first and refuses if a default already exists; writes to a fixed ID so repeated
+  // clicks converge on a single document.
+  const createDefaultProject = async () => {
+    const fresh = await refetch();
+    if (fresh.isError) {
+      throw new Error("Could not read projects. Check your database connection and try again.");
     }
-  }, [isLoading, rawProjects, addProject]);
+    if ((fresh.data || []).some((p) => p.isDefault || normalizeKey(p.key) === "MAIN")) {
+      throw new Error("A Main Project already exists.");
+    }
+    await updateProjectDoc({
+      id: DEFAULT_PROJECT_ID,
+      data: {
+        name: "Main Project",
+        key: "MAIN",
+        color: "#3b82f6",
+        status: "ACTIVE",
+        description: "Default workspace for tasks and timeline",
+        isDefault: true,
+      },
+    });
+    // Deterministic status IDs keep seeding idempotent as well
+    for (const def of DEFAULT_TASK_STATUSES) {
+      await upsertStatusDoc({
+        id: `${DEFAULT_PROJECT_ID}-status-${def.order}`,
+        data: {
+          name: def.name,
+          color: def.color,
+          order: def.order,
+          isCompleted: Boolean(def.isCompleted),
+          projectId: DEFAULT_PROJECT_ID,
+        },
+      });
+    }
+    setActiveProjectId(DEFAULT_PROJECT_ID);
+  };
 
   // Synchronize active project from localStorage or fallback to first project
   useEffect(() => {
@@ -212,7 +235,19 @@ export function ProjectProvider({ children }: { children: React.ReactNode }) {
     return projects.find((p) => p.id === activeProjectId) || projects[0] || null;
   }, [projects, activeProjectId]);
 
+  const assertUniqueKey = (key: string | undefined, excludeId?: string) => {
+    const normalized = normalizeKey(key);
+    if (!normalized) return;
+    const clash = (rawProjects || []).find(
+      (p) => p.id !== excludeId && normalizeKey(p.key) === normalized
+    );
+    if (clash) {
+      throw new Error(`Project key "${normalized}" is already used by "${clash.name}".`);
+    }
+  };
+
   const createProject = async (data: Omit<Project, "id">) => {
+    assertUniqueKey(data.key);
     const res: any = await addProject(data);
     if (res?.id) {
       setActiveProjectId(res.id);
@@ -231,6 +266,7 @@ export function ProjectProvider({ children }: { children: React.ReactNode }) {
   };
 
   const updateProject = async (id: string, data: Partial<Project>) => {
+    if (data.key !== undefined) assertUniqueKey(data.key, id);
     await updateProjectDoc({ id, data });
   };
 
@@ -273,6 +309,8 @@ export function ProjectProvider({ children }: { children: React.ReactNode }) {
         setActiveProjectId,
         isLoading,
         createProject,
+        createDefaultProject,
+        hasDefaultProject,
         updateProject,
         deleteProject,
         isItemInActiveProject,

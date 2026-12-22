@@ -25,6 +25,7 @@ interface ProjectDialogProps {
 export function ProjectDialog({ open, onOpenChange, projectToEdit }: ProjectDialogProps) {
   const { createProject, updateProject } = useProject();
   const [loading, setLoading] = useState(false);
+  const [errorMessage, setErrorMessage] = useState("");
 
   const [name, setName] = useState("");
   const [key, setKey] = useState("");
@@ -52,6 +53,7 @@ export function ProjectDialog({ open, onOpenChange, projectToEdit }: ProjectDial
       setEndDate("");
       setDescription("");
     }
+    setErrorMessage("");
   }, [projectToEdit, open]);
 
   // Auto-generate key from name if new
@@ -74,6 +76,7 @@ export function ProjectDialog({ open, onOpenChange, projectToEdit }: ProjectDial
     if (!name.trim()) return;
 
     setLoading(true);
+    setErrorMessage("");
     try {
       const payload = {
         name: name.trim(),
@@ -96,6 +99,7 @@ export function ProjectDialog({ open, onOpenChange, projectToEdit }: ProjectDial
       onOpenChange(false);
     } catch (err) {
       console.error("Error saving project:", err);
+      setErrorMessage(err instanceof Error ? err.message : "Failed to save project.");
     } finally {
       setLoading(false);
     }
@@ -115,6 +119,9 @@ export function ProjectDialog({ open, onOpenChange, projectToEdit }: ProjectDial
         </DialogHeader>
 
         <form onSubmit={handleSubmit} className="space-y-4 py-2">
+          {errorMessage && (
+            <p role="alert" className="text-sm text-destructive">{errorMessage}</p>
+          )}
           <div className="grid grid-cols-4 gap-3 items-center">
             <div className="col-span-3 space-y-1.5">
               <Label htmlFor="projectName">Project Name <span className="text-destructive">*</span></Label>

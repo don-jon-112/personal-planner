@@ -21,7 +21,8 @@ import {
   Bug, 
   ArrowRight,
   Sparkles,
-  Layers
+  Layers,
+  Copy
 } from "lucide-react";
 import {
   DropdownMenu,
@@ -36,7 +37,7 @@ import { usePermissions } from "@/hooks/use-permissions";
 import { useAuth } from "@/components/auth-context";
 
 export default function ProjectsPage() {
-  const { projects, activeProjectId, setActiveProjectId, deleteProject } = useProject();
+  const { projects, activeProjectId, setActiveProjectId, deleteProject, createDefaultProject, hasDefaultProject } = useProject();
   const { data: allTasks } = useCollection<any>("timelineTasks");
   const { data: allBugs } = useCollection<any>("bugReports");
   const { data: allStatuses } = useCollection<TaskStatus>("timelineStatuses");
@@ -51,6 +52,17 @@ export default function ProjectsPage() {
 
   const confirm = useConfirm();
   const alertModal = useAlertModal();
+
+  const handleCreateTemplate = async () => {
+    try {
+      await createDefaultProject();
+    } catch (err) {
+      alertModal({
+        title: "Gagal membuat Main Project",
+        description: err instanceof Error ? err.message : "Terjadi kesalahan.",
+      });
+    }
+  };
 
   const handleEdit = (project: Project) => {
     setProjectToEdit(project);
@@ -142,10 +154,18 @@ export default function ProjectsPage() {
           </p>
         </div>
         {canCreateProject && (
+          <div className="flex gap-2 shrink-0">
+          {!hasDefaultProject && (
+            <Button variant="outline" onClick={handleCreateTemplate} className="gap-2">
+              <Sparkles className="w-4 h-4" />
+              <span>Create Main Project</span>
+            </Button>
+          )}
           <Button onClick={handleCreate} className="gap-2 shrink-0">
             <FolderPlus className="w-4 h-4" />
             <span>New Project</span>
           </Button>
+          </div>
         )}
       </div>
 
@@ -257,6 +277,16 @@ export default function ProjectsPage() {
                     </DropdownMenu>
                   </div>
                 </div>
+
+                <button
+                  type="button"
+                  title="Click to copy project ID"
+                  onClick={() => navigator.clipboard?.writeText(project.id)}
+                  className="mt-2 inline-flex max-w-full items-center gap-1 rounded bg-muted px-1.5 py-0.5 text-[10px] font-mono text-muted-foreground hover:text-foreground cursor-pointer"
+                >
+                  <span className="truncate">ID: {project.id}</span>
+                  <Copy className="w-3 h-3 shrink-0" />
+                </button>
 
                 {project.description && (
                   <CardDescription className="text-xs line-clamp-2 mt-1.5 text-muted-foreground">
